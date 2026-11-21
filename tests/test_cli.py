@@ -12,7 +12,7 @@ class TestCli(unittest.TestCase):
             root = Path(tmp) / "repo"
             root.mkdir()
             (root / "main.py").write_text("def hello():\n    return 'hi'\n", encoding="utf-8")
-            out_file = Path(tmp) / "context.json"
+            out_file = Path(tmp) / "nested" / "dir" / "context.json"
 
             code = main(["scan", str(root), "--out", str(out_file)])
             self.assertEqual(code, 0)

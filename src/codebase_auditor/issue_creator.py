@@ -96,7 +96,20 @@ def create_issues_from_report(
         for label in labels:
             cmd.extend(["--label", label])
 
-        proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
+        try:
+            proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
+        except OSError as exc:
+            results.append(
+                IssueCreationResult(
+                    finding_id=finding_id,
+                    priority=priority,
+                    title=title,
+                    status="error",
+                    url_or_detail=str(exc),
+                )
+            )
+            continue
+
         if proc.returncode == 0:
             results.append(
                 IssueCreationResult(

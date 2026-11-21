@@ -76,6 +76,18 @@ class TestIssueCreator(unittest.TestCase):
             self.assertEqual(results[0].status, "created")
             self.assertEqual(results[0].url_or_detail, "https://github.com/JerbilX/Test/issues/42")
 
+    @patch("codebase_auditor.issue_creator.subprocess.run", side_effect=FileNotFoundError("gh not found"))
+    def test_confirm_handles_missing_gh_binary(self, mock_run: MagicMock) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            report_path = Path(tmp) / "report.json"
+            self._write_report(report_path)
+
+            results = create_issues_from_report(report_path, min_priority="HIGH", confirm=True)
+
+            mock_run.assert_called_once()
+            self.assertEqual(results[0].status, "error")
+            self.assertIn("gh not found", results[0].url_or_detail)
+
 
 if __name__ == "__main__":
     unittest.main()

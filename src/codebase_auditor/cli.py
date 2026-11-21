@@ -74,7 +74,9 @@ def main(argv: list[str] | None = None) -> int:
         )
         payload = json.dumps(context.to_dict(), indent=2, ensure_ascii=False)
         if args.out:
-            Path(args.out).write_text(payload + "\n", encoding="utf-8")
+            out_path = Path(args.out)
+            out_path.parent.mkdir(parents=True, exist_ok=True)
+            out_path.write_text(payload + "\n", encoding="utf-8")
         else:
             print(payload)
         return 0
