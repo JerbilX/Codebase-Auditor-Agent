@@ -16,9 +16,9 @@ Skill reutilizable de **SOLO LECTURA** para auditar un repositorio local tras hi
 > **Modo Solo Lectura Estricto:** Nunca edites ni escribas archivos dentro del repositorio auditado. Cualquier archivo temporal de contexto o reporte debe guardarse en `/tmp/`.
 
 ## Ubicación del CLI
-Si `codebase-audit` no está instalado en `$PATH`, invocarlo directamente desde `Codebase-Auditor-Agent`:
+Invocar el binario `codebase-audit` instalado en `$PATH` (`pip install --user --no-build-isolation --no-deps -e .`). Si no estuviera en `$PATH`, usar como fallback portable:
 ```bash
-PYTHONPATH=/home/jerbilx/Proyectos-IA-V3/Codebase-Auditor-Agent/src python3 -m codebase_auditor.cli
+PYTHONPATH="$HOME/Proyectos-IA-V3/Codebase-Auditor-Agent/src" python3 -m codebase_auditor.cli
 ```
 
 ## Protocolo de Ejecución
@@ -26,7 +26,7 @@ PYTHONPATH=/home/jerbilx/Proyectos-IA-V3/Codebase-Auditor-Agent/src python3 -m c
 ### Paso 1: Escaneo Determinista
 Ejecutar `scan` sobre el repositorio objetivo (agregar `--run-checks` para ejecutar también tests/linters detectados en modo lectura):
 ```bash
-PYTHONPATH=/home/jerbilx/Proyectos-IA-V3/Codebase-Auditor-Agent/src python3 -m codebase_auditor.cli scan <repo_path> --run-checks --out /tmp/audit_context.json
+codebase-audit scan <repo_path> --run-checks --out /tmp/audit_context.json
 ```
 Leer `/tmp/audit_context.json`.
 
@@ -35,7 +35,7 @@ Leer `/tmp/audit_context.json`.
 2. Inspeccionar con `read_file` (por rangos de líneas) los archivos marcados como `warn` o `critical` en `source_files_by_loc` y las funciones más largas en `longest_functions`, además de verificar consumidores reales con búsqueda transversal (`rg`/`grep`).
 
 ### Paso 3: Aplicar Rúbrica Staff Engineer
-Aplicar íntegramente [`/home/jerbilx/Proyectos-IA-V3/Codebase-Auditor-Agent/prompts/staff_auditor.md`](/home/jerbilx/Proyectos-IA-V3/Codebase-Auditor-Agent/prompts/staff_auditor.md):
+Aplicar íntegramente [`../../prompts/staff_auditor.md`](../../prompts/staff_auditor.md):
 - Clasificar cada hallazgo en `HIGH`, `MEDIUM` o `LOW` con evidencia verificada (`file`, `start_line`, `end_line`, `symbol`).
 - Aplicar el **criterio de corte estricto**: cero micro-optimizaciones sin impacto medible y cero sobreingeniería (YAGNI).
 - Incluir `proposed_issue` concreta para cada hallazgo relevante.
@@ -45,7 +45,7 @@ Aplicar íntegramente [`/home/jerbilx/Proyectos-IA-V3/Codebase-Auditor-Agent/pro
 2. Si el usuario solicita crear Issues en GitHub a partir de los hallazgos aprobados:
    - Primero previsualizar con `--dry-run` (comportamiento por defecto):
      ```bash
-     PYTHONPATH=/home/jerbilx/Proyectos-IA-V3/Codebase-Auditor-Agent/src python3 -m codebase_auditor.cli create-issues /tmp/audit_report.json --min-priority HIGH
+     codebase-audit create-issues /tmp/audit_report.json --min-priority HIGH
      ```
    - Solo tras confirmación explícita del usuario, ejecutar con `--confirm` (y `--repo owner/repo` si aplica).
 3. Limpiar `/tmp/audit_context.json` y `/tmp/audit_report.json` al finalizar.

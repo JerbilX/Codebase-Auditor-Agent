@@ -29,10 +29,22 @@ PYTHONPATH=src python3 -m codebase_auditor.cli create-issues /tmp/audit_report.j
 PYTHONPATH=src python3 -m codebase_auditor.cli create-issues /tmp/audit_report.json --min-priority HIGH --confirm
 ```
 
-## Instalación del Skill en Antigravity
+## Instalación del CLI y Registro Declarativo en Antigravity
 
+Instalar el binario `codebase-audit` en `~/.local/bin`:
 ```bash
-ln -sfn /home/jerbilx/Proyectos-IA-V3/Codebase-Auditor-Agent/skill/codebase-auditor ~/.gemini/config/skills/codebase-auditor
+pip install --user --no-build-isolation --no-deps -e .
+```
+
+Registrar el directorio `skill/` de forma declarativa en `~/.gemini/config/skills.json` (gestionado por [`JerbilX/Dotfiles-v3`](https://github.com/JerbilX/Dotfiles-v3)):
+```json
+{
+  "entries": [
+    {
+      "path": "~/Proyectos-IA-V3/Codebase-Auditor-Agent/skill"
+    }
+  ]
+}
 ```
 
 ## Tests
