@@ -311,10 +311,22 @@ def _run_tool_checks(repo_root: Path, runners: list[str]) -> list[ToolCheck]:
         cmd = commands.get(runner)
         if not cmd:
             continue
+        env: dict[str, str] | None = None
+        if runner == "unittest":
+            src_dir = repo_root / "src"
+            if src_dir.is_dir():
+                env = os.environ.copy()
+                existing_pythonpath = env.get("PYTHONPATH")
+                env["PYTHONPATH"] = (
+                    f"{src_dir}{os.pathsep}{existing_pythonpath}"
+                    if existing_pythonpath
+                    else str(src_dir)
+                )
         try:
             proc = subprocess.run(
                 cmd,
                 cwd=str(repo_root),
+                env=env,
                 capture_output=True,
                 text=True,
                 timeout=120,
